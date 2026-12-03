@@ -9,7 +9,7 @@ def generate_launch_description():
     pkg_gazebo = get_package_share_directory('jupiterobot2_gazebo')
     
     # Path to your map
-    map_yaml_file = os.path.join(pkg_gazebo, 'maps', 'robocup_maps.yaml')
+    map_yaml_file = os.path.join(pkg_gazebo, 'maps', 'robocup_map.yaml')
 
     return LaunchDescription([
         IncludeLaunchDescription(

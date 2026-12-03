@@ -23,7 +23,7 @@ find_package(gazebo_ros REQUIRED)
 # Install launch, models, rviz
 ################################################################################
 install(
-  DIRECTORY launch models rviz worlds config 
+  DIRECTORY launch worlds config maps gazebo_building
   DESTINATION share/${PROJECT_NAME}
 )
 

@@ -1,119 +1,89 @@
-🤖 Jupiter2Robot ROS2 Platform
+# Jupiter2Robot ROS 2 Workspace
 
-🚀 Overview
+A ROS 2 Humble workspace for the **Jupiter2** service robot (TurtleBot3/OpenCR base, 4-DOF Dynamixel arm, pan head, Astra camera, RPLIDAR). It covers the robot model, real-hardware bringup, Gazebo simulation, SLAM/Nav2, teleoperation, vision and voice.
 
-Jupiter2Robot is a modular ROS2-based robotic architecture developed for simulation, kinematic modeling, and autonomous system experimentation using Gazebo and RViz.
+The `jupiterobot2_*` packages are ROS 2 ports or rewrites of the official ROS 1 packages at [jupiterobot/jupiterobot2](https://github.com/jupiterobot/jupiterobot2).
 
-This project demonstrates:
+## Repository layout
 
--Multi-package ROS2 design
+```
+.
+├── src/                    # colcon workspace source
+├── opencr_update/          # OpenCR firmware + flashing tool (TurtleBot3 base)
+├── basic_syntac            # Command cheat sheet and development notes
+└── README.md
+```
 
--Modular robot description (Arm + Head)
+## Packages
 
--Gazebo simulation integration
+### Jupiter2 packages (this repo)
 
--Performance logging and system latency tracking
+| Package | Description | Docs | Upstream (ROS 1) |
+|---------|-------------|------|------------------|
+| `jupiterobot2_description` | Full robot URDF/Xacro, RViz/Gazebo display launch | [README](src/jupiterobot2_description/README.md) | [link](https://github.com/jupiterobot/jupiterobot2/tree/main/jupiterobot2_description) |
+| `jupiterobot2_arm_description` | Arm + gripper URDF | [README](src/jupiterobot2_arm_description/README.md) | [link](https://github.com/jupiterobot/jupiterobot2/tree/main/jupiterobot2_arm/jupiterobot2_arm_description) |
+| `jupiterobot2_head_description` | Head + camera URDF | [README](src/jupiterobot2_head_description/README.md) | [link](https://github.com/jupiterobot/jupiterobot2/tree/main/jupiterobot2_head/jupiterobot2_head_description) |
+| `jupiterobot2_bringup` | Real-robot bringup (OpenCR base, lidar, robot_state_publisher) | [README](src/jupiterobot2_bringup/README.md) | [link](https://github.com/jupiterobot/jupiterobot2/tree/main/jupiterobot2_bringup) |
+| `jupiterobot2_gazebo` | Gazebo worlds, maps, SLAM configs | [README](src/jupiterobot2_gazebo/README.md) | [link](https://github.com/jupiterobot/jupiterobot2/tree/main/jupiterobot2_gazebo) |
+| `jupiterobot2_navigation` | Nav2 goal scripts (`nav2_simple_commander`) | [README](src/jupiterobot2_navigation/README.md) | [link](https://github.com/jupiterobot/jupiterobot2/tree/main/jupiterobot2_navigation) |
+| `jupiterobot2_teleop` | Keyboard and joystick teleop | [README](src/jupiterobot2_teleop/README.md) | [link](https://github.com/jupiterobot/jupiterobot2/tree/main/jupiterobot2_teleop) |
+| `jupiterobot2_vision` | YOLOv8 and MediaPipe nodes | [README](src/jupiterobot2_vision/README.md) | [link](https://github.com/jupiterobot/jupiterobot2/tree/main/jupiterobot2_vision) |
+| `jupiterobot2_voice` | Speech-to-text / text-to-speech nodes | [README](src/jupiterobot2_voice/README.md) | [link](https://github.com/jupiterobot/jupiterobot2/tree/main/jupiterobot2_voice) |
+| `latency_test` | DDS latency measurement tool | [README](src/latency_test/README.md) | none |
 
--Clean ROS2 workspace structure
+### Hardware drivers and wrappers (git submodules)
 
+These are third-party packages, pinned as submodules. Their own GitHub documentation is the reference.
 
+| Package | Used for | Branch @ pinned commit | Documentation |
+|---------|----------|------------------------|---------------|
+| `dynamixel_hardware_interface` | `ros2_control` hardware interface for the arm/head Dynamixel servos | `humble` @ `103f061` | [ROBOTIS-GIT/dynamixel_hardware_interface](https://github.com/ROBOTIS-GIT/dynamixel_hardware_interface/tree/103f0616abf846127445ad7e456983effe66d005#readme) |
+| `dynamixel_interfaces` | Messages/services used by `dynamixel_hardware_interface` | `humble` @ `9e2ea84` | [ROBOTIS-GIT/dynamixel_interfaces](https://github.com/ROBOTIS-GIT/dynamixel_interfaces/tree/9e2ea841be6396ce820e9c1545d9487c42879158#readme) |
+| `ros2_astra_camera` (`astra_camera`, `astra_camera_msgs`) | Orbbec Astra Pro RGB-D camera driver | `master` @ `f7e71d9` | [orbbec/ros2_astra_camera](https://github.com/orbbec/ros2_astra_camera/tree/f7e71d9ce806e788cb48d8580aac2c778fba4214#readme) |
+| `sllidar_ros2` | Slamtec RPLIDAR driver | `main` @ `3430009` | [Slamtec/sllidar_ros2](https://github.com/Slamtec/sllidar_ros2/tree/34300099fadfc772965962dec837bf436706188f#readme) |
 
+`opencr_update/` holds the ROBOTIS OpenCR firmware tool for the TurtleBot3 base. See [opencr_update/README.md](opencr_update/README.md) and the [ROBOTIS e-Manual (OpenCR setup)](https://emanual.robotis.com/docs/en/platform/turtlebot3/opencr_setup/).
 
-🧱 System Architecture
+## Setup
 
-The system consists of:
+Requirements: Ubuntu 22.04 and [ROS 2 Humble](https://docs.ros.org/en/humble/Installation.html).
 
--Robot Description Layer (URDF/XACRO)
+```bash
+git clone --recursive https://github.com/AmadDev24/Jupiter2Robot_ROS2_Project.git ~/fyp1
+cd ~/fyp1
+# If you cloned without --recursive:
+git submodule update --init --recursive
 
--Simulation Layer (Gazebo)
+sudo apt install ros-humble-gazebo-ros-pkgs ros-humble-gazebo-ros2-control ros-humble-ros2-control \
+  ros-humble-ros2-controllers ros-humble-navigation2 ros-humble-nav2-bringup \
+  ros-humble-nav2-simple-commander ros-humble-slam-toolbox ros-humble-robot-localization \
+  ros-humble-turtlebot3-bringup ros-humble-turtlebot3-msgs ros-humble-rplidar-ros \
+  ros-humble-joy ros-humble-xacro ros-humble-joint-state-publisher-gui
+rosdep install --from-paths src --ignore-src -r -y
 
--Visualization Layer (RViz)
-
--Modular subsystem packages
-
--Performance logging module
-
-
-
-
-🛠 Technologies Used
-
--ROS2 Humble
-
--Gazebo
-
--RViz
-
--URDF / Xacro
-
--colcon build system
-
--Ubuntu 22.04
-
-
-
-
-⚙️ Build Instructions
-
-colcon build
-
+colcon build --symlink-install
 source install/setup.bash
+```
 
+The Astra camera driver needs extra system libraries and udev rules. Follow its [README](https://github.com/orbbec/ros2_astra_camera/tree/f7e71d9ce806e788cb48d8580aac2c778fba4214#readme) before building.
 
+## Quick start
 
+```bash
+# Model in RViz
+ros2 launch jupiterobot2_description display.launch.py
 
-🎮 Run Simulation
+# Simulation
+ros2 launch jupiterobot2_gazebo gazebo_custom_world.launch.py
+ros2 launch jupiterobot2_teleop keyboard_teleop.launch.py
 
-ros2 launch jupiterrobot2_gazebo gazebo.launch.py
+# Real robot
+sudo chmod 666 /dev/ttyUSB0 /dev/ttyACM0
+ros2 launch jupiterobot2_bringup jupiterobot2_bringup.launch.py
+```
 
+See [`basic_syntac`](basic_syntac) for the full command cheat sheet (SLAM, Nav2, vision, voice, multi-machine DDS).
 
-
-
-📊 Performance Metrics
-
-Latency analysis stored in:
-
-latency_log.tsv
-
-
-
-
-
-🧠 Engineering Concepts Demonstrated
-
--Modular robot modeling
-
--Simulation-based validation
-
--ROS2 package structuring
-
--Multi-node architecture
-
--Workspace isolation
-
--Build system management
-
-
-
-
-🔮 Future Enhancements
-
--SLAM integration
-
--Navigation2 stack
-
--Autonomous task execution
-
--Sensor fusion
-
--Real hardware deployment
-
-
-
-
-
-👨‍💻 Author
+## Author
 
 Ululazmi Sarif
-
-Robotics & Autonomous Systems Developer

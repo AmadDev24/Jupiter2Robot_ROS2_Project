@@ -1,0 +1,16 @@
+[submodule "src/dynamixel_hardware_interface"]
+	path = src/dynamixel_hardware_interface
+	url = https://github.com/ROBOTIS-GIT/dynamixel_hardware_interface.git
+	branch = humble
+[submodule "src/dynamixel_interfaces"]
+	path = src/dynamixel_interfaces
+	url = https://github.com/ROBOTIS-GIT/dynamixel_interfaces.git
+	branch = humble
+[submodule "src/ros2_astra_camera"]
+	path = src/ros2_astra_camera
+	url = https://github.com/orbbec/ros2_astra_camera.git
+	branch = master
+[submodule "src/sllidar_ros2"]
+	path = src/sllidar_ros2
+	url = https://github.com/Slamtec/sllidar_ros2.git
+	branch = main

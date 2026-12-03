@@ -11,6 +11,8 @@ def generate_launch_description():
     multi_robot_name = LaunchConfiguration('multi_robot_name')
     set_lidar_frame_id = LaunchConfiguration('set_lidar_frame_id')
     model = LaunchConfiguration('model')
+    opencr_port = LaunchConfiguration('opencr_port')
+    lidar_port = LaunchConfiguration('lidar_port')
 
     # 2. Locate the required packages
     jupiter_bringup_dir = FindPackageShare('jupiterobot2_bringup')
@@ -32,14 +34,19 @@ def generate_launch_description():
     core_launch = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(
             PathJoinSubstitution([jupiter_bringup_dir, 'launch', 'jupiterobot2_core.launch.py'])
-        )
+        ),
+        launch_arguments={'opencr_port': opencr_port}.items()
     )
 
     # 5. Include the Lidar Launch
     lidar_launch = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(
             PathJoinSubstitution([jupiter_bringup_dir, 'launch', 'jupiterobot2_lidar.launch.py'])
-        )
+        ),
+        launch_arguments={
+            'lidar_port': lidar_port,
+            'set_lidar_frame_id': set_lidar_frame_id,
+        }.items()
     )
 
     # 6. Return the full description (Fixed!)
@@ -47,6 +54,9 @@ def generate_launch_description():
         DeclareLaunchArgument('multi_robot_name', default_value=''),
         DeclareLaunchArgument('set_lidar_frame_id', default_value='base_scan'),
         DeclareLaunchArgument('model', default_value='pro'),
+        # Fixed device names from tools/udev/setup_udev_rules.sh
+        DeclareLaunchArgument('opencr_port', default_value='/dev/opencr'),
+        DeclareLaunchArgument('lidar_port', default_value='/dev/rplidar'),
         
         rsp_node,
         core_launch,

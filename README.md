@@ -10,6 +10,8 @@ The `jupiterobot2_*` packages are ROS 2 ports or rewrites of the official ROS 1 
 .
 ├── src/                    # colcon workspace source
 ├── opencr_update/          # OpenCR firmware + flashing tool (TurtleBot3 base)
+├── tools/udev/             # Fixed USB device names (/dev/opencr, /dev/rplidar, /dev/dynamixel)
+├── docs/IMPROVEMENTS.md    # Upgrade roadmap: Nav2, vision, manipulation, voice
 ├── basic_syntac            # Command cheat sheet and development notes
 └── README.md
 ```
@@ -77,12 +79,15 @@ ros2 launch jupiterobot2_description display.launch.py
 ros2 launch jupiterobot2_gazebo gazebo_custom_world.launch.py
 ros2 launch jupiterobot2_teleop keyboard_teleop.launch.py
 
-# Real robot
-sudo chmod 666 /dev/ttyUSB0 /dev/ttyACM0
+# Real robot (install udev rules once: sudo ./tools/udev/setup_udev_rules.sh install)
 ros2 launch jupiterobot2_bringup jupiterobot2_bringup.launch.py
 ```
 
 See [`basic_syntac`](basic_syntac) for the full command cheat sheet (SLAM, Nav2, vision, voice, multi-machine DDS).
+
+## Improvements
+
+See [docs/IMPROVEMENTS.md](docs/IMPROVEMENTS.md) for recommended plugins and repositories (Nav2 tuning, YOLO/depth vision, MoveIt 2, offline voice).
 
 ## Author
 

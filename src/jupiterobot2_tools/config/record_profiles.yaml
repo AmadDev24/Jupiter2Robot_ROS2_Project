@@ -1,0 +1,73 @@
+# rosbag2 recording profiles for `ros2 launch jupiterobot2_tools record.launch.py profile:=<name>`.
+#
+# Each profile has either
+#   topics: [...]          record exactly these topics, or
+#   all: true              record every topic, optionally minus `exclude` (a regex)
+# Topics that do not exist yet are recorded as soon as they appear.
+
+profiles:
+  # Navigation / localisation: replay with RViz or Foxglove to debug Nav2 and SLAM
+  nav:
+    topics:
+      - /tf
+      - /tf_static
+      - /odom
+      - /imu
+      - /scan
+      - /cmd_vel
+      - /joint_states
+      - /battery_state
+      - /map
+      - /amcl_pose
+      - /initialpose
+      - /goal_pose
+      - /plan
+      - /local_plan
+      - /global_costmap/costmap
+      - /local_costmap/costmap
+      - /navigate_to_pose/_action/status
+      - /behavior_tree_log
+
+  # Cameras and detections (large: use for short clips)
+  perception:
+    topics:
+      - /tf
+      - /tf_static
+      - /camera/color/image_raw
+      - /camera/color/camera_info
+      - /camera/depth/image_raw
+      - /head_camera/image_raw
+      - /yolo_result
+      - /mediapipe_result
+
+  # Full experiment run: navigation + voice + behaviour tree, no raw images.
+  # Replaces the ad-hoc TSV logs.
+  experiment:
+    topics:
+      - /tf
+      - /tf_static
+      - /odom
+      - /imu
+      - /scan
+      - /cmd_vel
+      - /joint_states
+      - /battery_state
+      - /map
+      - /amcl_pose
+      - /goal_pose
+      - /plan
+      - /navigate_to_pose/_action/status
+      - /behavior_tree_log
+      - /voice_commands
+      - /speech_output
+      - /yolo_result
+      - /latency_test
+
+  # Everything except raw images and point clouds
+  all_no_images:
+    all: true
+    exclude: '.*(image_raw|depth|points|compressed).*'
+
+  # Absolutely everything (can be several hundred MB per minute)
+  all:
+    all: true

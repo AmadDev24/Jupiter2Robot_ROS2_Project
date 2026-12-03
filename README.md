@@ -1,6 +1,6 @@
 # Jupiter2Robot ROS 2 Workspace
 
-A ROS 2 Humble workspace for the **Jupiter2** service robot (TurtleBot3/OpenCR base, 4-DOF Dynamixel arm, pan head, Astra camera, RPLIDAR). It covers the robot model, real-hardware bringup, Gazebo simulation, SLAM/Nav2, teleoperation, vision and voice.
+A ROS 2 Humble workspace for the **Jupiter2** service robot (TurtleBot3/OpenCR base, 4-DOF Dynamixel arm, pan head, Astra camera, RPLIDAR). It covers the robot model, real-hardware bringup, Gazebo Fortress simulation, SLAM/Nav2, behaviour trees, teleoperation, vision, voice, Foxglove monitoring and rosbag2 recording.
 
 The `jupiterobot2_*` packages are ROS 2 ports or rewrites of the official ROS 1 packages at [jupiterobot/jupiterobot2](https://github.com/jupiterobot/jupiterobot2).
 
@@ -11,6 +11,7 @@ The `jupiterobot2_*` packages are ROS 2 ports or rewrites of the official ROS 1 
 ├── src/                    # colcon workspace source
 ├── opencr_update/          # OpenCR firmware + flashing tool (TurtleBot3 base)
 ├── tools/udev/             # Fixed USB device names (/dev/opencr, /dev/rplidar, /dev/dynamixel)
+├── tools/gazebo/           # Gazebo Classic -> Fortress world converter
 ├── docs/IMPROVEMENTS.md    # Upgrade roadmap: Nav2, vision, manipulation, voice
 ├── basic_syntac            # Command cheat sheet and development notes
 └── README.md
@@ -26,11 +27,13 @@ The `jupiterobot2_*` packages are ROS 2 ports or rewrites of the official ROS 1 
 | `jupiterobot2_arm_description` | Arm + gripper URDF | [README](src/jupiterobot2_arm_description/README.md) | [link](https://github.com/jupiterobot/jupiterobot2/tree/main/jupiterobot2_arm/jupiterobot2_arm_description) |
 | `jupiterobot2_head_description` | Head + camera URDF | [README](src/jupiterobot2_head_description/README.md) | [link](https://github.com/jupiterobot/jupiterobot2/tree/main/jupiterobot2_head/jupiterobot2_head_description) |
 | `jupiterobot2_bringup` | Real-robot bringup (OpenCR base, lidar, robot_state_publisher) | [README](src/jupiterobot2_bringup/README.md) | [link](https://github.com/jupiterobot/jupiterobot2/tree/main/jupiterobot2_bringup) |
-| `jupiterobot2_gazebo` | Gazebo worlds, maps, SLAM configs | [README](src/jupiterobot2_gazebo/README.md) | [link](https://github.com/jupiterobot/jupiterobot2/tree/main/jupiterobot2_gazebo) |
+| `jupiterobot2_gazebo` | Gazebo **Fortress** simulation, worlds, maps, SLAM configs | [README](src/jupiterobot2_gazebo/README.md) | [link](https://github.com/jupiterobot/jupiterobot2/tree/main/jupiterobot2_gazebo) |
 | `jupiterobot2_navigation` | Nav2 goal scripts (`nav2_simple_commander`) | [README](src/jupiterobot2_navigation/README.md) | [link](https://github.com/jupiterobot/jupiterobot2/tree/main/jupiterobot2_navigation) |
 | `jupiterobot2_teleop` | Keyboard and joystick teleop | [README](src/jupiterobot2_teleop/README.md) | [link](https://github.com/jupiterobot/jupiterobot2/tree/main/jupiterobot2_teleop) |
 | `jupiterobot2_vision` | YOLOv8 and MediaPipe nodes | [README](src/jupiterobot2_vision/README.md) | [link](https://github.com/jupiterobot/jupiterobot2/tree/main/jupiterobot2_vision) |
 | `jupiterobot2_voice` | Speech-to-text / text-to-speech nodes | [README](src/jupiterobot2_voice/README.md) | [link](https://github.com/jupiterobot/jupiterobot2/tree/main/jupiterobot2_voice) |
+| `jupiterobot2_behavior` | Behaviour trees (py_trees_ros): voice delivery, battery-aware patrol | [README](src/jupiterobot2_behavior/README.md) | none |
+| `jupiterobot2_tools` | Foxglove bridge + rosbag2 (MCAP) recording profiles | [README](src/jupiterobot2_tools/README.md) | none |
 | `latency_test` | DDS latency measurement tool | [README](src/latency_test/README.md) | none |
 
 ### Hardware drivers and wrappers (git submodules)
@@ -56,8 +59,9 @@ cd ~/fyp1
 # If you cloned without --recursive:
 git submodule update --init --recursive
 
-sudo apt install ros-humble-gazebo-ros-pkgs ros-humble-gazebo-ros2-control ros-humble-ros2-control \
+sudo apt install ros-humble-ros-gz ros-humble-gz-ros2-control ros-humble-ros2-control \
   ros-humble-ros2-controllers ros-humble-navigation2 ros-humble-nav2-bringup \
+  ros-humble-py-trees-ros ros-humble-foxglove-bridge ros-humble-rosbag2-storage-mcap \
   ros-humble-nav2-simple-commander ros-humble-slam-toolbox ros-humble-robot-localization \
   ros-humble-turtlebot3-bringup ros-humble-turtlebot3-msgs ros-humble-rplidar-ros \
   ros-humble-joy ros-humble-xacro ros-humble-joint-state-publisher-gui
@@ -75,9 +79,16 @@ The Astra camera driver needs extra system libraries and udev rules. Follow its 
 # Model in RViz
 ros2 launch jupiterobot2_description display.launch.py
 
-# Simulation
-ros2 launch jupiterobot2_gazebo gazebo_custom_world.launch.py
+# Simulation (Gazebo Fortress)
+ros2 launch jupiterobot2_gazebo gazebo.launch.py world:=robocup_2024
 ros2 launch jupiterobot2_teleop keyboard_teleop.launch.py
+
+# Monitoring and recording
+ros2 launch jupiterobot2_tools foxglove.launch.py          # then connect to ws://<robot-ip>:8765
+ros2 launch jupiterobot2_tools record.launch.py profile:=experiment
+
+# Behaviour tree (needs Nav2 running with a map)
+ros2 launch jupiterobot2_behavior behavior.launch.py tree:=patrol
 
 # Real robot (install udev rules once: sudo ./tools/udev/setup_udev_rules.sh install)
 ros2 launch jupiterobot2_bringup jupiterobot2_bringup.launch.py

@@ -1,13 +1,19 @@
 <?xml version="1.0"?>
+<!--
+  Gazebo Fortress (Ignition Gazebo 6) simulation elements for Jupiter2.
+  Replaces the Gazebo Classic plugins (libgazebo_ros_*) that were used before.
+
+  Topics below are Gazebo-transport topics. They are bridged to ROS 2 by
+  jupiterobot2_gazebo/config/gz_bridge.yaml (ros_gz_bridge).
+-->
 <robot name="jupiter2_sim" xmlns:xacro="http://ros.org/wiki/xacro">
   <xacro:arg name="laser_visual"  default="false"/>
   <xacro:arg name="camera_visual" default="false"/>
   <xacro:arg name="imu_visual"    default="false"/>
+  <!-- The lite model has no Astra camera; it declares use_astra:=false first -->
+  <xacro:arg name="use_astra"     default="true"/>
 
-  <gazebo reference="base_link">
-    <material>Gazebo/Black</material>
-  </gazebo>
-
+  <!-- ===================== Contact / friction ===================== -->
   <gazebo reference="wheel_left_link">
     <mu1>1.0</mu1>
     <mu2>1.0</mu2>
@@ -15,9 +21,7 @@
     <kd>1e3</kd>
     <minDepth>0.001</minDepth>
     <maxVel>1.0</maxVel>
-    <material>Gazebo/FlatBlack</material>
   </gazebo>
-
   <gazebo reference="wheel_right_link">
     <mu1>1.0</mu1>
     <mu2>1.0</mu2>
@@ -25,71 +29,80 @@
     <kd>1e3</kd>
     <minDepth>0.001</minDepth>
     <maxVel>1.0</maxVel>
-    <material>Gazebo/FlatBlack</material>
   </gazebo>
-
   <gazebo reference="caster_back_right_link">
-    <mu1>0.0</mu1>
-    <mu2>0.0</mu2>
+    <mu1>0.01</mu1>
+    <mu2>0.01</mu2>
     <kp>1e6</kp>
     <kd>1e3</kd>
-    <material>Gazebo/Grey</material>
   </gazebo>
-
   <gazebo reference="caster_back_left_link">
-    <mu1>0.0</mu1>
-    <mu2>0.0</mu2>
+    <mu1>0.01</mu1>
+    <mu2>0.01</mu2>
     <kp>1e6</kp>
     <kd>1e3</kd>
-    <material>Gazebo/Grey</material>
   </gazebo>
 
+  <!-- ===================== Model-level systems ===================== -->
   <gazebo>
-    <plugin name="jupiter2_diff_drive" filename="libgazebo_ros_diff_drive.so">
-      <ros>
-        <remapping>cmd_vel:=cmd_vel</remapping>
-        <remapping>odom:=odom</remapping>
-      </ros>
-
+    <!-- Differential drive: cmd_vel in, odom + odom->base_footprint TF out -->
+    <plugin filename="ignition-gazebo-diff-drive-system"
+            name="ignition::gazebo::systems::DiffDrive">
       <left_joint>wheel_left_joint</left_joint>
       <right_joint>wheel_right_joint</right_joint>
-
       <wheel_separation>0.287</wheel_separation>
-      <wheel_diameter>0.066</wheel_diameter>
+      <wheel_radius>0.033</wheel_radius>
+      <max_linear_acceleration>1.0</max_linear_acceleration>
+      <min_linear_acceleration>-1.0</min_linear_acceleration>
+      <max_angular_acceleration>2.0</max_angular_acceleration>
+      <min_angular_acceleration>-2.0</min_angular_acceleration>
+      <max_linear_velocity>0.26</max_linear_velocity>
+      <min_linear_velocity>-0.26</min_linear_velocity>
+      <max_angular_velocity>1.82</max_angular_velocity>
+      <min_angular_velocity>-1.82</min_angular_velocity>
+      <topic>cmd_vel</topic>
+      <odom_topic>odom</odom_topic>
+      <tf_topic>tf</tf_topic>
+      <frame_id>odom</frame_id>
+      <child_frame_id>base_footprint</child_frame_id>
+      <odom_publish_frequency>30</odom_publish_frequency>
+    </plugin>
 
-      <max_wheel_torque>20</max_wheel_torque>
-      <max_wheel_acceleration>1.0</max_wheel_acceleration>
+    <!-- Wheel joint states (arm/head joint states come from ros2_control) -->
+    <plugin filename="ignition-gazebo-joint-state-publisher-system"
+            name="ignition::gazebo::systems::JointStatePublisher">
+      <topic>joint_states</topic>
+      <joint_name>wheel_left_joint</joint_name>
+      <joint_name>wheel_right_joint</joint_name>
+    </plugin>
 
-      <publish_odom>true</publish_odom>
-      <publish_odom_tf>true</publish_odom_tf>
-      <publish_wheel_tf>true</publish_wheel_tf>
-
-      <odometry_frame>odom</odometry_frame>
-      <robot_base_frame>base_footprint</robot_base_frame>
+    <!-- ros2_control for the arm, gripper and head (see *_gazebo.xacro) -->
+    <plugin filename="gz_ros2_control-system"
+            name="gz_ros2_control::GazeboSimROS2ControlPlugin">
+      <parameters>$(find jupiterobot2_description)/config/gz_ros2_controllers.yaml</parameters>
     </plugin>
   </gazebo>
 
+  <!-- ===================== IMU ===================== -->
   <gazebo reference="imu_link">
-    <sensor type="imu" name="imu">
+    <sensor name="imu" type="imu">
       <always_on>true</always_on>
       <update_rate>100</update_rate>
       <visualize>$(arg imu_visual)</visualize>
-      <plugin name="imu_plugin" filename="libgazebo_ros_imu_sensor.so">
-        <ros>
-          <remapping>~/out:=imu</remapping>
-        </ros>
-      </plugin>
+      <topic>imu</topic>
+      <ignition_frame_id>imu_link</ignition_frame_id>
     </sensor>
-    <material>Gazebo/Grey</material>
   </gazebo>
 
+  <!-- ===================== RPLIDAR A1 ===================== -->
   <gazebo reference="base_scan">
-    <material>Gazebo/FlatBlack</material>
-    <sensor type="ray" name="rplidar_a1_sensor">
-      <pose>0 0 0 0 0 0</pose>
-      <visualize>true</visualize>
+    <sensor name="rplidar_a1" type="gpu_lidar">
+      <always_on>true</always_on>
       <update_rate>5.5</update_rate>
-      <ray>
+      <visualize>$(arg laser_visual)</visualize>
+      <topic>scan</topic>
+      <ignition_frame_id>base_scan</ignition_frame_id>
+      <lidar>
         <scan>
           <horizontal>
             <samples>360</samples>
@@ -108,21 +121,57 @@
           <mean>0.0</mean>
           <stddev>0.01</stddev>
         </noise>
-      </ray>
-      <plugin name="gazebo_ros_laser_controller" filename="libgazebo_ros_ray_sensor.so">
-        <ros>
-          <remapping>~/out:=scan</remapping>
-        </ros>
-        <output_type>sensor_msgs/LaserScan</output_type>
-        <frame_name>base_scan</frame_name>
-      </plugin>
+      </lidar>
     </sensor>
   </gazebo>
 
-  <gazebo reference="plate_1_link"><material>Gazebo/Black</material></gazebo>
-  <gazebo reference="plate_2_link"><material>Gazebo/Black</material></gazebo>
-  <gazebo reference="plate_3_link"><material>Gazebo/Black</material></gazebo>
-  <gazebo reference="monitor_link"><material>Gazebo/FlatBlack</material></gazebo>
-  <gazebo reference="screen_link"><material>Gazebo/WhiteGlow</material></gazebo>
+  <!-- ===================== Astra Pro RGB-D (plate camera) ===================== -->
+  <!-- Bridged to the same topic names as the real astra_camera driver -->
+  <xacro:if value="$(arg use_astra)">
+  <gazebo reference="camera_02_link">
+    <sensor name="astra_pro" type="rgbd_camera">
+      <always_on>true</always_on>
+      <update_rate>15</update_rate>
+      <visualize>$(arg camera_visual)</visualize>
+      <topic>astra</topic>
+      <ignition_frame_id>camera_02_color_optical_frame</ignition_frame_id>
+      <camera>
+        <horizontal_fov>1.0472</horizontal_fov>
+        <image>
+          <width>640</width>
+          <height>480</height>
+          <format>R8G8B8</format>
+        </image>
+        <clip>
+          <near>0.3</near>
+          <far>8.0</far>
+        </clip>
+      </camera>
+    </sensor>
+  </gazebo>
+  </xacro:if>
+
+  <!-- ===================== Head camera ===================== -->
+  <gazebo reference="camera_01_link">
+    <sensor name="head_camera" type="camera">
+      <always_on>true</always_on>
+      <update_rate>15</update_rate>
+      <visualize>$(arg camera_visual)</visualize>
+      <topic>head_camera/image</topic>
+      <ignition_frame_id>camera_01_color_optical_frame</ignition_frame_id>
+      <camera>
+        <horizontal_fov>1.0472</horizontal_fov>
+        <image>
+          <width>640</width>
+          <height>480</height>
+          <format>R8G8B8</format>
+        </image>
+        <clip>
+          <near>0.05</near>
+          <far>8.0</far>
+        </clip>
+      </camera>
+    </sensor>
+  </gazebo>
 
 </robot>

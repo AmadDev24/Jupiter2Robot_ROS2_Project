@@ -35,7 +35,6 @@
             </inertial>
         </link>
         <gazebo reference="camera_01_link">
-            <material>Gazebo/DarkGrey</material>
             <selfCollide>true</selfCollide>
             <gravity>true</gravity>
         </gazebo>

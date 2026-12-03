@@ -2,9 +2,12 @@
 
 Recommended plugins and repositories for upgrading the robot, ordered by impact. Everything listed has a Humble release or branch (checked December 2026). Prefer `apt` packages where one exists; clone into `src/` only when you need source changes.
 
-## 0. Done on this branch
+## 0. Done
 
 - **Fixed device names with udev**: `/dev/opencr`, `/dev/rplidar`, `/dev/dynamixel` plus the Astra rules. See [tools/udev](../tools/udev/README.md). The bringup launch files now use these names.
+- **Behaviour trees**: [`jupiterobot2_behavior`](../src/jupiterobot2_behavior/README.md) (py_trees_ros), with `voice_delivery` and battery-aware `patrol` trees.
+- **Foxglove bridge + rosbag2 MCAP recording profiles**: [`jupiterobot2_tools`](../src/jupiterobot2_tools/README.md).
+- **Gazebo Classic → Fortress**: [`jupiterobot2_gazebo`](../src/jupiterobot2_gazebo/README.md) uses `ros_gz` + `gz_ros2_control`. The worlds were converted with [`tools/gazebo/classic_to_fortress_world.py`](../tools/gazebo/classic_to_fortress_world.py).
 
 ## 1. Navigation (Nav2)
 
@@ -61,12 +64,12 @@ The arm and head use **Dynamixel AX-12 servos (Protocol 1.0)**. The ROBOTIS `dyn
 
 | Upgrade | Why | Source |
 |---------|-----|--------|
-| **BehaviorTree.CPP + Groot2** (or `py_trees_ros`) | Structure tasks (go to room → detect → speak) as behaviour trees instead of long scripts. Nav2 already uses BT.CPP | [BehaviorTree/BehaviorTree.CPP](https://github.com/BehaviorTree/BehaviorTree.CPP) |
-| **Foxglove bridge** | Web-based visualisation and remote monitoring of the robot from a laptop | `ros-humble-foxglove-bridge` · [repo](https://github.com/foxglove/ros-foxglove-bridge) |
-| **rosbag2 (mcap)** | Record experiments as bags instead of ad-hoc TSV logs, then replay them for analysis | `ros-humble-rosbag2-storage-mcap` |
-| **Gazebo (new) via ros_gz** | Gazebo Classic 11 reached end of life in January 2025. Gazebo Fortress is the official pairing for Humble | [gazebosim/ros_gz (humble)](https://github.com/gazebosim/ros_gz/tree/humble) |
+| ~~Behaviour trees~~ **done** with `py_trees_ros`. Possible next step: BehaviorTree.CPP + Groot2 if you need C++ nodes or a graphical editor | Nav2 already uses BT.CPP internally | [BehaviorTree/BehaviorTree.CPP](https://github.com/BehaviorTree/BehaviorTree.CPP) · [py_trees_ros](https://github.com/splintered-reality/py_trees_ros) |
+| ~~Foxglove bridge~~ **done** | Web-based visualisation and remote monitoring | [repo](https://github.com/foxglove/ros-foxglove-bridge) |
+| ~~rosbag2 (mcap)~~ **done** | Record experiments as bags instead of TSV logs | [ros2/rosbag2](https://github.com/ros2/rosbag2/tree/humble) |
+| ~~Gazebo Fortress via ros_gz~~ **done** | Gazebo Classic 11 reached end of life in January 2025 | [gazebosim/ros_gz (humble)](https://github.com/gazebosim/ros_gz/tree/humble) |
 | **teleop_twist_joy** | Standard joystick → `cmd_vel` node. Keep the custom node only for arm/head buttons | `ros-humble-teleop-twist-joy` |
 
 ## Suggested order
 
-1. udev rules (done) → 2. own `nav2_params.yaml` + EKF on hardware → 3. `yolo_ros` with depth → 4. `dynamixel_hardware` + MoveIt 2 for the arm → 5. offline voice → 6. behaviour tree tying it together.
+1. ~~udev rules~~ → 2. own `nav2_params.yaml` + EKF on hardware → 3. `yolo_ros` with depth (works in Fortress too: the simulated Astra publishes the same topics) → 4. `dynamixel_hardware` + MoveIt 2 for the arm (Gazebo already runs the arm through `gz_ros2_control`) → 5. offline voice → 6. extend the behaviour trees with detection and grasping.

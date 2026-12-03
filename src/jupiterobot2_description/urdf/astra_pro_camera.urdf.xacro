@@ -43,7 +43,6 @@
 
         <!-- Gazebo visual properties -->
         <gazebo reference="camera_02_link">
-            <material>Gazebo/DarkGrey</material>
             <selfCollide>false</selfCollide>
             <gravity>true</gravity>
         </gazebo>

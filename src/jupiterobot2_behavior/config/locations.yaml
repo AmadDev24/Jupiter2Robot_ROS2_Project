@@ -1,0 +1,20 @@
+# Named goals for the behaviour trees, in the `map` frame.
+# x, y in metres, yaw in degrees (0 = +x, 90 = +y).
+# Values come from the experiment notes. Re-measure them on your current map:
+# in RViz, use "2D Goal Pose" and read the pose with
+#   ros2 topic echo /goal_pose --once
+locations:
+  home:        {x: -0.0406, y: -0.0558, yaw: 0.0}
+  kitchen:     {x: 0.588,   y: 2.32,    yaw: 270.0}
+  living room: {x: 0.627,   y: 0.589,   yaw: 270.0}
+  bedroom:     {x: -1.25,   y: 2.25,    yaw: 270.0}
+  study room:  {x: -1.25,   y: 0.619,   yaw: 0.0}
+
+# Extra words people may say for a location (matched case-insensitively)
+aliases:
+  studyroom: study room
+  study: study room
+  living: living room
+  lounge: living room
+  base: home
+  charger: home

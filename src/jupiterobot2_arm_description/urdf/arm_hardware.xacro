@@ -42,7 +42,6 @@
     </link>
 
     <gazebo reference="${name}_link">
-      <material>Gazebo/${color}</material>
       <selfCollide>true</selfCollide>
       <gravity>true</gravity>
     </gazebo>
@@ -79,7 +78,6 @@
     </link>
 
     <gazebo reference="${name}_link">
-      <material>Gazebo/${color}</material>
       <selfCollide>true</selfCollide>
       <gravity>true</gravity>
     </gazebo>
@@ -116,7 +114,6 @@
     </link>
 
     <gazebo reference="${name}_link">
-      <material>Gazebo/Black</material>
       <selfCollide>true</selfCollide>
       <gravity>true</gravity>
     </gazebo>
@@ -153,7 +150,6 @@
     </link>
 
     <gazebo reference="${name}_link">
-      <material>Gazebo/${color}</material>
       <selfCollide>true</selfCollide>
       <gravity>true</gravity>
     </gazebo>
@@ -190,7 +186,6 @@
     </link>
 
     <gazebo reference="${name}_link">
-      <material>Gazebo/${color}</material>
       <selfCollide>true</selfCollide>
       <gravity>true</gravity>
     </gazebo>
@@ -230,7 +225,6 @@
     </link>
 
     <gazebo reference="${name}_link">
-      <material>Gazebo/${color}</material>
       <selfCollide>true</selfCollide>
       <gravity>true</gravity>
     </gazebo>
@@ -270,7 +264,6 @@
     </link>
 
     <gazebo reference="${name}_link">
-      <material>Gazebo/${color}</material>
       <selfCollide>true</selfCollide>
       <gravity>true</gravity>
     </gazebo>
@@ -310,7 +303,6 @@
     </link>
 
     <gazebo reference="${name}_link">
-      <material>Gazebo/${color}</material>
       <selfCollide>true</selfCollide>
       <gravity>true</gravity>
     </gazebo>

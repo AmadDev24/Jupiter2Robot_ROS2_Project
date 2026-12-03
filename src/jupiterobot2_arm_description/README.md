@@ -11,7 +11,7 @@ URDF/Xacro model of the Jupiter2 4-DOF arm and gripper (Dynamixel servos), porte
 | `urdf/jupiterobot2_arm.urdf.xacro` | Entry point included by `jupiterobot2_description`. |
 | `urdf/jupiterobot2_arm.xacro` | Arm links and joints (`arm1_joint` … `arm4_joint`). |
 | `urdf/jupiterobot2_gripper.xacro` | Gripper (`gripper_joint`). |
-| `urdf/jupiterobot2_arm_gazebo.xacro` | Gazebo materials and the `gazebo_ros2_control` plugin. |
+| `urdf/jupiterobot2_arm_gazebo.xacro` | `ros2_control` interfaces (arm1–4, gripper) for `gz_ros2_control` in Gazebo Fortress. |
 | `urdf/arm_hardware.xacro` | `ros2_control` hardware definition for the real servos. |
 | `meshes/` | Arm meshes. |
 

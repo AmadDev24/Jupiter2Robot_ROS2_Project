@@ -1,24 +1,22 @@
-import os
-from ament_index_python.packages import get_package_share_directory
+"""Spawns Jupiter2 in the RoboCup 2025 arena.
+
+Thin wrapper around gazebo.launch.py (Gazebo Fortress). All of its arguments
+(gui, x, y, z, yaw, verbosity) can be passed through, and world:= can still
+override the default.
+"""
 from launch import LaunchDescription
-from launch.actions import ExecuteProcess, SetEnvironmentVariable
+from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription
+from launch.launch_description_sources import PythonLaunchDescriptionSource
+from launch.substitutions import LaunchConfiguration, PathJoinSubstitution
+from launch_ros.substitutions import FindPackageShare
+
 
 def generate_launch_description():
-    # Use the absolute path you provided
-    world_path = '/home/ubuntu/fyp1/src/jupiterobot2_gazebo/worlds/robocup_2025.world.xml'
-    
-    # Fix for the "Preparing World" hang by skipping online database
-    env_var = SetEnvironmentVariable("GAZEBO_MODEL_DATABASE_URI", "http://localhost")
-
-    # Start Gazebo with your custom world
-    gazebo = ExecuteProcess(
-        cmd=['gazebo', '--verbose', world_path, 
-             '-s', 'libgazebo_ros_init.so', 
-             '-s', 'libgazebo_ros_factory.so'],
-        output='screen'
-    )
-
     return LaunchDescription([
-        env_var,
-        gazebo
+        DeclareLaunchArgument('world', default_value='robocup_2025'),
+        IncludeLaunchDescription(
+            PythonLaunchDescriptionSource(PathJoinSubstitution(
+                [FindPackageShare('jupiterobot2_gazebo'), 'launch', 'gazebo.launch.py'])),
+            launch_arguments={'world': LaunchConfiguration('world')}.items(),
+        ),
     ])

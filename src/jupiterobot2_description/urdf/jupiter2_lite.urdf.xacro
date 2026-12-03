@@ -1,6 +1,7 @@
 <?xml version="1.0" ?>
 <robot name="jupiter2_lite" xmlns:xacro="http://ros.org/wiki/xacro">
   <xacro:include filename="$(find jupiterobot2_description)/urdf/common_properties.xacro"/>
+  <xacro:arg name="use_astra" default="false"/>
   <xacro:include filename="$(find jupiterobot2_description)/urdf/jupiter2_gazebo.xacro"/>
   <xacro:include filename="$(find jupiterobot2_head_description)/urdf/jupiterobot2_head.urdf.xacro"/>
   <xacro:include filename="$(find jupiterobot2_arm_description)/urdf/jupiterobot2_arm.urdf.xacro"/>

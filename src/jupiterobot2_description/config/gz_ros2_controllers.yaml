@@ -1,6 +1,10 @@
+# ros2_control controllers for the arm, gripper and head in Gazebo Fortress.
+# Loaded by the gz_ros2_control plugin (urdf/jupiter2_gazebo.xacro) and
+# spawned by jupiterobot2_gazebo/launch/gazebo.launch.py.
 controller_manager:
   ros__parameters:
     update_rate: 50
+    use_sim_time: true
 
     joint_state_broadcaster:
       type: joint_state_broadcaster/JointStateBroadcaster

@@ -1,0 +1,15 @@
+jupiter_behavior:
+  ros__parameters:
+    # Which tree to run: voice_delivery | patrol
+    tree: voice_delivery
+    # Tick period of the tree
+    tick_period_ms: 100.0
+    # Order of locations visited by the patrol tree
+    patrol_route: [kitchen, living room, bedroom, study room]
+    # Seconds to wait for a spoken command before asking again
+    voice_timeout_s: 20.0
+    # Seconds before a navigation goal is cancelled
+    nav_timeout_s: 180.0
+    # Battery thresholds (TurtleBot3 /battery_state). Below either -> go home
+    battery_min_percent: 20.0
+    battery_min_voltage: 11.0

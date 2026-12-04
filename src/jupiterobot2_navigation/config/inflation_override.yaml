@@ -1,0 +1,22 @@
+# Loaded AFTER the main Nav2 params file; later files win.
+# Replaces the in-script yaml edit (which never reached the nodes).
+local_costmap:
+  local_costmap:
+    ros__parameters:
+      inflation_layer:
+        inflation_radius: 0.27
+        cost_scaling_factor: 12.0
+
+global_costmap:
+  global_costmap:
+    ros__parameters:
+      inflation_layer:
+        inflation_radius: 0.27
+        cost_scaling_factor: 12.0
+
+# If the robot always starts at the same spot on map M, uncomment this and
+# launch with autostart_navigation:=true to skip the RViz 2D Pose Estimate step.
+# amcl:
+#   ros__parameters:
+#     set_initial_pose: true
+#     initial_pose: {x: 0.0, y: 0.0, z: 0.0, yaw: 0.0}

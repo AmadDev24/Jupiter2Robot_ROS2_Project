@@ -1,0 +1,16 @@
+# Goal: drive to a named location, optionally repeat (for experiments).
+string location
+uint32 repetitions 1
+float32 dwell_sec 3.0
+bool return_home true
+float32 stt_latency_sec 0.0
+---
+# Result
+uint32 succeeded
+uint32 failed
+string message
+---
+# Feedback
+uint32 trial
+string phase                # "to_target" | "dwell" | "to_home"
+float32 distance_remaining

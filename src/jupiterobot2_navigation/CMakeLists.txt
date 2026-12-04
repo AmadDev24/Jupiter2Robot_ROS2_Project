@@ -31,5 +31,8 @@ install(PROGRAMS
 install(DIRECTORY launch
   DESTINATION share/${PROJECT_NAME}
 )
+if(EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/config)
+  install(DIRECTORY config DESTINATION share/${PROJECT_NAME})
+endif()
 
 ament_package()

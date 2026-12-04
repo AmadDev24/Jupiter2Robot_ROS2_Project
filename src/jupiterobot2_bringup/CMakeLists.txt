@@ -11,6 +11,7 @@ find_package(ament_cmake REQUIRED)
 # Install the launch folder so ROS 2 can find your Python scripts
 install(DIRECTORY
   launch
+  config
   DESTINATION share/${PROJECT_NAME}
 )
 

@@ -1,0 +1,22 @@
+# Locations in the Gazebo world (from vip_single/scripts/vip_manager_simulation.py).
+/**:
+  ros__parameters:
+    home: home
+    location_names: [kitchen, living_room, bedroom, study, home]
+
+mission_server:
+  ros__parameters:
+    frame_id: map
+    announce: true
+    locations:
+      kitchen:     [-0.93,  -0.936,  270.0]
+      living_room: [-2.82,  -0.815,  270.0]
+      bedroom:     [-5.03,   0.249,  270.0]
+      study:       [ 1.09,  -1.22,     0.0]
+      home:        [ 0.63,  -0.0197,  90.0]
+
+voice_router:
+  ros__parameters:
+    repetitions: 1
+    dwell_sec: 3.0
+    return_home: true

@@ -18,6 +18,9 @@
   <exec_depend>robot_state_publisher</exec_depend>
   <exec_depend>turtlebot3_node</exec_depend>
   <exec_depend>hls_lfcd_lds_driver</exec_depend>
+  <exec_depend>jupiterobot2_voice</exec_depend>
+  <exec_depend>jupiterobot2_mission</exec_depend>
+  <exec_depend>jupiterobot2_experiments</exec_depend>
 
   <export>
     <build_type>ament_cmake</build_type>
